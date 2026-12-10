@@ -1,0 +1,22 @@
+# big or machine-specific
+node_modules/
+models/
+dist/
+scorer-dist/
+scorer-build/
+.cache/
+
+# private: student data, recordings, reports — never public
+.data/
+*.wav
+*.mdclass
+
+# secrets: AI keys (make ai.pack with scripts/llm-keys.mjs; it is shipped inside builds, never committed)
+ai.pack
+llm.json
+*.pem
+.env
+
+# plan-execution scratch
+.superpowers/
+*.log

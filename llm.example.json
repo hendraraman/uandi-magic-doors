@@ -1,0 +1,42 @@
+{
+  "_readme": "Copy to llm.json (same folder) and put real keys in. Fill it with: node scripts/llm-keys.mjs. Each key should come from a DIFFERENT account - limits are per account, so two keys from one account give no extra quota.",
+  "providers": [
+    {
+      "id": "groq",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "keys": [
+        "gsk_FIRST_ACCOUNT_KEY",
+        "gsk_SECOND_ACCOUNT_KEY"
+      ],
+      "models": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b",
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant"
+      ]
+    },
+    {
+      "id": "openrouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "keys": [
+        "sk-or-v1-FIRST_ACCOUNT_KEY"
+      ],
+      "models": [
+        "auto:free",
+        "google/gemma-4-31b-it:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "meta/muse-ember-1.1:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "openrouter/free"
+      ],
+      "prefer": [
+        "gemma-4-31b",
+        "nemotron-3.5-super",
+        "gemma-4-26b",
+        "flint",
+        "muse"
+      ]
+    }
+  ]
+}
