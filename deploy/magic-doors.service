@@ -1,0 +1,22 @@
+[Unit]
+Description=U&I Magic Doors (pronunciation game website)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=magicdoors
+WorkingDirectory=@APP@
+Environment=PORT=5178
+Environment=UANDI_DATA=@DATA@
+Environment=UANDI_PUBLIC=1
+Environment=UANDI_ADMIN_PIN=@PIN@
+Environment=MAGICDOORS_PYTHON=@PY@/bin/python
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node server/index.js
+Restart=always
+RestartSec=5
+# the speech models need ~1.5–2 GB; keep the machine responsive if something runs away
+MemoryMax=9G
+
+[Install]
+WantedBy=multi-user.target

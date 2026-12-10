@@ -1,0 +1,10 @@
+@HOST@ {
+	encode gzip
+	reverse_proxy 127.0.0.1:5178 {
+		header_up X-Forwarded-For {remote_host}
+	}
+	# recordings and AI answers can take a few seconds
+	request_body {
+		max_size 10MB
+	}
+}

@@ -67,6 +67,8 @@ export class Store {
     }
     this.data = d ? migrate(d) : STARTER();
     if (!this.data.classes.length) this.data.classes.push(newClass('English Class', starterLists()));
+    // website: never run with the well-known first PIN — the server sets its own (deploy/setup.sh makes a random one)
+    if (process.env.UANDI_ADMIN_PIN && /^\d{4,8}$/.test(process.env.UANDI_ADMIN_PIN) && this.data.device.pin === '1234') this.data.device.pin = process.env.UANDI_ADMIN_PIN;
     if (!this.data.device.attemptsOn) {
       this.data.device.attemptsOn = true; // recordings are kept by default from this version on
       if (this.data.device.engine) this.data.device.engine.saveAttempts = true;
