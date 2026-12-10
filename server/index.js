@@ -94,6 +94,19 @@ export async function start({ port = 0, dataDir, modelsDir, resources = null, we
     if (!tokens.has(req.headers['x-teacher'])) throw Object.assign(new Error('Teacher PIN needed'), { status: 401 });
   };
 
+  // Public website only (UANDI_PUBLIC=1): fair-use limits. Per DEVICE (a random id each browser keeps), because a
+  // whole school often shares one internet address; plus an overall cap that keeps the server responsive.
+  const PUBLIC = process.env.UANDI_PUBLIC === '1';
+  const LIMITS = { '/api/speak': [120, 1500], '/api/assess': [60, 600], '/api/teacher/login': [10, 200], '/api/teacher/ai/run': [20, 120] };
+  const buckets = new Map();
+  function allowed(route, who) {
+    const lim = LIMITS[route];
+    if (!PUBLIC || !lim) return true;
+    const minute = Math.floor(Date.now() / 60000);
+    const hit = (k, max) => { const b = buckets.get(k); if (!b || b.m !== minute) { buckets.set(k, { m: minute, n: 1 }); return true; } return ++b.n <= max; };
+    if (buckets.size > 20000) buckets.clear();
+    return hit(`${route}|all`, lim[1]) && hit(`${route}|${who}`, lim[0]);
+  }
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
@@ -112,6 +125,8 @@ export async function start({ port = 0, dataDir, modelsDir, resources = null, we
         return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || 'application/octet-stream', { 'Cache-Control': 'no-cache' });
       }
       const m = req.method;
+      const who = String(req.headers['x-client'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').slice(0, 80);
+      if (!allowed(p, who)) return send(res, 429, { error: 'Too many tries at once — wait a moment and try again.', code: 'SLOW_DOWN' });
       if (p === '/api/status') return send(res, 200, { ...engine.status(), judge: pron.status() });
       // test mode only (UANDI_ASR_DEBUG): pick the speech-to-text model from the game
       if (p === '/api/asr' && process.env.UANDI_ASR_DEBUG) {
@@ -131,7 +146,8 @@ export async function start({ port = 0, dataDir, modelsDir, resources = null, we
       }
       if (p === '/api/speak' && m === 'GET') {
         await waitReady();
-        const text = (url.searchParams.get('text') || '').slice(0, 300);
+        const text = url.searchParams.get('text') || '';
+        if (text.length > 200) return send(res, 400, { error: 'Text too long' });
         const s = S.settings();
         const wavBuf = await engine.speak(text, {
           voice: url.searchParams.get('voice') || s.voice,

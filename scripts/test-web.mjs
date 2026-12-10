@@ -40,4 +40,16 @@ for (const c of [A, B]) {
   assert.equal(del.status, 200, 'test class removed');
 }
 assert.ok(!(await j('/api/classes')).body.some((c) => c.name.startsWith('Web Test')), 'no test classes left behind');
+// public-website limits (server started with UANDI_PUBLIC=1): long text refused; one device hammering gets 429,
+// another device on the same network is not blocked; status stays up
+if (process.env.EXPECT_PUBLIC) {
+  const long = await fetch(`${U}/api/speak?text=${'a'.repeat(400)}`);
+  assert.equal(long.status, 400, 'very long text refused');
+  const burst = await Promise.all(Array.from({ length: 140 }, () => fetch(`${U}/api/speak?text=hello`, { headers: { 'x-client': 'device-1' }, signal: AbortSignal.timeout(2500) }).then((r) => r.status, () => 'slow')));
+  assert.ok(burst.includes(429), 'a device hammering the voice gets 429');
+  const other = await fetch(`${U}/api/speak?text=hello`, { headers: { 'x-client': 'device-2' }, signal: AbortSignal.timeout(2500) }).then((r) => r.status, () => 'slow');
+  assert.notEqual(other, 429, 'another device in the same class is not blocked');
+  assert.equal((await fetch(`${U}/api/status`)).status, 200, 'status stays up');
+  console.log('limits ok: device-1 got', burst.filter((x) => x === 429).length, 'x 429; device-2 not blocked');
+}
 console.log('ALL WEB TESTS PASSED');

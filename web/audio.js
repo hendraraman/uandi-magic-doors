@@ -119,7 +119,7 @@ function downsample(a, from, to) {
 export async function loadSound(url) {
   if (bufCache.has(url)) return bufCache.get(url);
   const p = (async () => {
-    const r = await fetch(url);
+    const r = await fetch(url, { headers: { 'x-client': localStorage.getItem('md-device') || '' } });
     if (!r.ok) throw new Error('Could not load the voice');
     return await audioCtx().decodeAudioData(await r.arrayBuffer());
   })();

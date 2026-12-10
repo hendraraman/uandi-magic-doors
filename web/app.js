@@ -9,7 +9,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // The class this page is for: from the link (/c/<code>) on the website; empty on the desktop app.
 export const CLASS_CODE = (location.pathname.match(/^\/c\/([\w-]+)/) || [])[1] || '';
 export const IS_WEB = !/Electron/i.test(navigator.userAgent);
-export const withClass = (headers = {}) => (CLASS_CODE ? { ...headers, 'x-class': CLASS_CODE } : headers);
+const DEVICE = localStorage.getItem('md-device') || (() => { const d = Math.random().toString(36).slice(2, 12); localStorage.setItem('md-device', d); return d; })();
+export const withClass = (headers = {}) => ({ ...headers, 'x-client': DEVICE, ...(CLASS_CODE ? { 'x-class': CLASS_CODE } : {}) });
 export const api = async (url, opts = {}) => {
   const r = await fetch(url, { ...opts, headers: withClass(opts.headers || {}) });
   const ct = r.headers.get('content-type') || '';
