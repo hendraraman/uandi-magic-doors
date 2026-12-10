@@ -1,5 +1,6 @@
 // Teacher Hub: classes on this laptop and the one-file class share (.mdclass).
 import { toast, withClass, IS_WEB } from './app.js';
+import { goClass } from './teacher.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -18,7 +19,8 @@ export function classesView(T, folder) {
       <ul class="class-list">${T.classes.map((c) => `
         <li class="${c.active ? 'on' : ''}">
           <div><b>${esc(c.name)}</b><small>${c.sets} word set${c.sets === 1 ? '' : 's'} · changed ${ago(c.updatedAt)}${c.importedAt ? ` · loaded from a file ${ago(c.importedAt)}` : ''}</small></div>
-          ${c.active ? '<span class="today">Now</span>' : `<button class="btn btn-ghost btn-small dark" data-switch="${c.id}">Use this class</button>`}
+          ${IS_WEB ? `<button class="btn btn-ghost btn-small dark" data-link="${esc(c.code)}" title="Copy the link students open">📋 Student link</button>` : ''}
+          ${c.active ? '<span class="today">Now</span>' : `<button class="btn btn-ghost btn-small dark" data-switch="${c.id}">${IS_WEB ? 'Open' : 'Use this class'}</button>`}
           ${!c.active && T.classes.length > 1 ? `<button class="icon del" data-delclass="${c.id}" title="Remove from this laptop">✕</button>` : ''}
         </li>`).join('')}</ul>
       <form class="inline mt" id="new-class"><input id="new-class-name" placeholder="New class name, e.g. Class 11 A" maxlength="60" class="grow-input"/><button class="btn btn-gold btn-small">+ New class</button></form>
@@ -45,7 +47,15 @@ export function classesView(T, folder) {
 }
 
 export function bindClasses(T, tapi, token, done) {
-  document.querySelectorAll('[data-switch]').forEach((b) => (b.onclick = async () => { done(await tapi('/api/teacher/class/switch', { method: 'POST', body: JSON.stringify({ id: b.dataset.switch }) })); toast('Switched class ✓'); }));
+  document.querySelectorAll('[data-switch]').forEach((b) => (b.onclick = async () => {
+    if (IS_WEB) return goClass(T.classes.find((c) => c.id === b.dataset.switch)?.code);
+    done(await tapi('/api/teacher/class/switch', { method: 'POST', body: JSON.stringify({ id: b.dataset.switch }) }));
+    toast('Switched class ✓');
+  }));
+  document.querySelectorAll('[data-link]').forEach((b) => (b.onclick = async () => {
+    const link = `${location.origin}/c/${b.dataset.link}`;
+    try { await navigator.clipboard.writeText(link); toast(`Copied: ${link} — share it with the class.`, 4000); } catch { prompt('Student link:', link); }
+  }));
   document.querySelectorAll('[data-delclass]').forEach((b) => (b.onclick = async () => {
     const c = T.classes.find((x) => x.id === b.dataset.delclass);
     if (!confirm(`Remove “${c.name}” from this laptop? Its word sets go too (a class file of it can bring it back).`)) return;
@@ -55,7 +65,9 @@ export function bindClasses(T, tapi, token, done) {
     e.preventDefault();
     const name = $('#new-class-name').value.trim();
     if (!name) return $('#new-class-name').focus();
-    done(await tapi('/api/teacher/class/new', { method: 'POST', body: JSON.stringify({ name }) }), 'words');
+    const r = await tapi('/api/teacher/class/new', { method: 'POST', body: JSON.stringify({ name }) });
+    if (IS_WEB && r.created) return goClass(r.created, 'words');
+    done(r, 'words');
     toast(`“${name}” created. Add its first words!`);
   };
   $('#rename-class').onchange = async (e) => { done(await tapi('/api/teacher/class/rename', { method: 'POST', body: JSON.stringify({ name: e.target.value }) })); toast('Renamed ✓'); };
@@ -78,6 +90,7 @@ export async function loadClassFile(f, tapi, done) {
   try {
     const data = JSON.parse(await f.text());
     const r = await tapi('/api/teacher/class/import', { method: 'POST', body: JSON.stringify(data) });
+    if (IS_WEB && r.code) { toast(`${r.mode === 'added' ? 'Added' : 'Updated'} “${r.name}” ✓`); return goClass(r.code, 'words'); }
     done(r, 'words');
     toast(`${r.mode === 'added' ? 'Added' : 'Updated'} “${r.name}” — ${r.sets} word set${r.sets === 1 ? '' : 's'}, ${r.words} words ✓`, 4000);
   } catch (err) {

@@ -1,5 +1,7 @@
 // Teacher & Volunteer Hub: PIN gate, word sets (one per week or day), class settings, report and backup.
-import { api, toast, showWelcome } from './app.js';
+import { api, toast, showWelcome, IS_WEB } from './app.js';
+/** Website: a class is its link — open it (the hub reopens on `tab`). */
+export const goClass = (code, tab = 'classes') => code && (location.href = `/c/${code}?hub=${tab}`);
 import { play, audioCtx, record, micReady } from './audio.js';
 import { engineView, bindEngine, voiceView, bindVoice } from './tuning.js';
 import { classesView, bindClasses, enableDrop, downloadClass } from './classes.js';
@@ -32,7 +34,8 @@ let saveTimer = null;
 
 const tapi = (url, opts = {}) => api(url, { ...opts, headers: { 'content-type': 'application/json', 'x-teacher': token, ...(opts.headers || {}) } });
 
-export async function openTeacher() {
+export async function openTeacher(startTab) {
+  if (startTab) tab = startTab;
   if (token) {
     try { T = await tapi('/api/teacher/state'); return render(); } catch { token = ''; }
   }
@@ -414,7 +417,13 @@ function classMenu(anchor, done) {
   const off = (e) => { if (!m.contains(e.target) && e.target !== anchor) { m.remove(); document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc1); } };
   const esc1 = (e) => { if (e.key === 'Escape') { m.remove(); document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc1); } };
   setTimeout(() => { document.addEventListener('mousedown', off); document.addEventListener('keydown', esc1); }, 0);
-  m.querySelectorAll('[data-c]').forEach((b) => (b.onclick = async () => { m.remove(); if (b.classList.contains('on')) return; done(await tapi('/api/teacher/class/switch', { method: 'POST', body: JSON.stringify({ id: b.dataset.c }) })); toast('Switched class ✓'); }));
+  m.querySelectorAll('[data-c]').forEach((b) => (b.onclick = async () => {
+    m.remove();
+    if (b.classList.contains('on')) return;
+    if (IS_WEB) return goClass(T.classes.find((c) => c.id === b.dataset.c)?.code, 'words');
+    done(await tapi('/api/teacher/class/switch', { method: 'POST', body: JSON.stringify({ id: b.dataset.c }) }));
+    toast('Switched class ✓');
+  }));
   m.querySelector('[data-act=share]').onclick = () => { m.remove(); downloadClass(token, T.className); };
   m.querySelector('[data-act=classes]').onclick = () => { m.remove(); done(T, 'classes'); };
 }

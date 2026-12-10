@@ -86,8 +86,28 @@ const STAGE_TEXT = {
 };
 
 // ---------- welcome ----------
+/** Website without a class link: pick your class (one class → straight in). Returns true when it took over. */
+async function classPicker(notFound = false) {
+  let list = [];
+  try { list = await api('/api/classes'); } catch {}
+  if (!notFound && list.length === 1) { location.replace(`/c/${list[0].code}`); return true; }
+  app.innerHTML = `
+  <section class="screen welcome picker">
+    ${logo('big')}
+    <button class="key-btn" id="teacher-btn" title="Teacher and volunteer hub">${KEY_ICON}Teacher</button>
+    <div class="pick-card">
+      <span class="eyebrow">${notFound ? 'Hmm, that class link is not right…' : 'Lantern Lane, after dark…'}</span>
+      <h1 class="title">Which <em>class</em> are you in?</h1>
+      <div class="pick-grid">${list.map((c) => `<a class="pick-class" href="/c/${esc(c.code)}">🚪 ${esc(c.name)}</a>`).join('') || '<p class="lede">No classes yet — ask your teacher.</p>'}</div>
+    </div>
+  </section>`;
+  $('#teacher-btn').onclick = () => openTeacher();
+  return true;
+}
+
 export async function showWelcome() {
-  await loadState().catch(() => null);
+  if (IS_WEB && !CLASS_CODE && (await classPicker())) return;
+  try { await loadState(); } catch (e) { if (e.status === 404 && IS_WEB) return classPicker(true); }
   const list = S.state?.list;
   const n = list?.words?.length || 0;
   const c = doorColour(0);
@@ -847,7 +867,7 @@ function chime(big = false) {
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-showWelcome();
+showWelcome().then(() => { const t = new URLSearchParams(location.search).get('hub'); if (t) openTeacher(t); });
 
 
 // ---------- TEST MODE (remove when model testing is done) ----------

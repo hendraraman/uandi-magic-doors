@@ -98,7 +98,11 @@ export async function start({ port = 0, dataDir, modelsDir, resources = null, we
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
     // which class this request is for: the link's class code (website) or this laptop's current class (desktop)
-    const S = S.forClass(S.classIdFor(req.headers['x-class'] || url.searchParams.get('class')));
+    const code = req.headers['x-class'] || url.searchParams.get('class');
+    const S = store.forClass(store.classIdFor(code));
+    // a class link that does not exist must never fall back to another class's words
+    if (code && p.startsWith('/api/') && !store.classIdFor(code) && p !== '/api/classes' && p !== '/api/status')
+      return send(res, 404, { error: 'No such class', code: 'NO_CLASS' });
     try {
       if (!p.startsWith('/api/')) {
         // static files

@@ -260,3 +260,10 @@
 .sys-list li.ok::before { content: '✅'; }
 .sys-list li.bad::before { content: '❌'; }
 .sys-list small { color: var(--ink-soft); font-size: 12px; }
+
+/* website: class picker */
+.picker { align-items: center; justify-content: center; }
+.pick-card { text-align: center; max-width: 760px; }
+.pick-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 18px; }
+.pick-class { padding: 18px 26px; border-radius: 20px; background: var(--paper); color: var(--ink); font-family: var(--f-word); font-weight: 600; font-size: 22px; text-decoration: none; box-shadow: var(--shadow-pop); transition: transform .2s var(--ease-spring); }
+.pick-class:hover { transform: translateY(-4px) rotate(-1deg); }

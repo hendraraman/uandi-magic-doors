@@ -141,7 +141,7 @@ export class Store {
     this.data.classes.push(c);
     this.data.activeClassId = c.id;
     this.save();
-    return this.teacherState();
+    return { ...this.teacherState(), created: c.code };
   }
   switchClass(cid) {
     if (!this.data.classes.some((c) => c.id === cid)) throw err('No such class', 404);
@@ -352,6 +352,6 @@ export class Store {
     });
     if (activate) this.data.activeClassId = c.id;
     this.save();
-    return { mode, name: c.name, sets: lists.length, words: lists.reduce((a, l) => a + l.words.length, 0), ...this.teacherState() };
+    return { mode, name: c.name, code: c.code, sets: lists.length, words: lists.reduce((a, l) => a + l.words.length, 0), ...this.teacherState() };
   }
 }
