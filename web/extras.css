@@ -267,3 +267,82 @@
 .pick-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 18px; }
 .pick-class { padding: 18px 26px; border-radius: 20px; background: var(--paper); color: var(--ink); font-family: var(--f-word); font-weight: 600; font-size: 22px; text-decoration: none; box-shadow: var(--shadow-pop); transition: transform .2s var(--ease-spring); }
 .pick-class:hover { transform: translateY(-4px) rotate(-1deg); }
+
+/* ================= phones & small tablets (laptops stay the main layout) ================= */
+@media (max-width: 860px) {
+  html, body { overflow: auto; height: auto; min-height: 100%; }
+  body { overflow-x: clip; overflow-y: visible; }
+  #app { height: auto; min-height: 100dvh; }
+  .screen { position: relative; inset: auto; min-height: 100dvh; overflow: visible; }
+  .key-btn { top: 10px; right: 10px; padding: 7px 11px; font-size: 13px; }
+  .moon { width: 56px; right: 14px; top: 58px; }
+
+  /* welcome */
+  .welcome { padding: 76px 16px 24px; justify-content: flex-start; }
+  .welcome .logo { top: 12px; left: 14px; }
+  .welcome-stage { grid-template-columns: 1fr; gap: 14px; }
+  .welcome-street { height: 250px; order: 2; }
+  .welcome-street .doorway { transform: scale(.52); transform-origin: bottom center; }
+  .welcome-street .lamp-svg { height: 80%; left: 4%; }
+  .w-pip, .w-planter, .w-pip-say { display: none; }
+  .title { font-size: 46px; }
+  .lede { font-size: 17px; }
+  .name-row { flex-direction: column; }
+  .name-row .btn { width: 100%; }
+  .enter-hint { display: none; }
+  .pick-class { font-size: 18px; padding: 14px 18px; }
+
+  /* game */
+  .play { padding: 8px 12px 26px; }
+  .topbar { grid-template-columns: 1fr auto; gap: 8px; min-height: 0; }
+  .street-progress { grid-column: 1 / -1; grid-row: 2; }
+  .street-progress .row { overflow-x: auto; max-width: 92vw; }
+  .topbar .right { gap: 6px; }
+  .topbar .right .btn { padding: 7px 10px; font-size: 12px; }
+  .topbar .right .btn span { display: none; }
+  .who .explorer { display: none; }
+  .stage { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .scene { height: auto; min-height: 330px; order: 1; }
+  .scene .sign { max-width: 94vw; margin-bottom: 4px; }
+  .sign .word { font-size: 44px !important; }
+  .sign.kind-sentence { max-width: 94vw; padding: 10px 14px; }
+  .sign .word.sentence { font-size: 22px; }
+  .scene .doorway { --door-scale: .62 !important; }
+  .scene .lamp-svg, .planter { display: none; }
+  .pip-col { order: 2; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+  .pip-wrap { width: 80px; height: 96px; }
+  .pip-name { display: none; }
+  .bubble { flex: 1 1 220px; max-width: none; font-size: 15px; padding: 12px 14px; }
+  .chips { width: 100%; }
+  .matcher { order: 3; padding: 12px; }
+  .wave { height: 48px; }
+  .controls { position: sticky; bottom: 0; z-index: 20; gap: 10px; padding: 10px 6px 12px; background: linear-gradient(transparent, rgba(15, 19, 48, .92) 35%); }
+  .ctl { min-width: 0; padding: 8px 10px; font-size: 13px; }
+  .ctl small, .keys-hint { display: none; }
+  .mic { width: 84px; height: 84px; }
+  .mic-wrap::before { inset: -14px; }
+  .mic-hint { top: calc(100% + 6px); font-size: 12px; }
+
+  /* teacher hub: tabs scroll sideways, panels stack */
+  .hub { padding: 10px 12px 20px; }
+  .hub-top { flex-wrap: wrap; }
+  .hub-top .tabs { order: 3; flex: 1 1 100%; max-width: 100%; }
+  .hub-actions { margin-left: auto; }
+  .hub-body { overflow: visible; }
+  .sets, .classes, .report, .engine, .vc, .settings { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .set-list { max-height: 220px; }
+  .editor, .paper { padding-left: 26px; }
+  .paper::before { left: 14px; }
+  .wrow, .wrow.kind-sentence { grid-template-columns: 26px 1fr auto; }
+  .w-say, .w-hint { grid-column: 2 / -1; }
+  .w-tools .icon { width: 30px; height: 30px; }
+  .add-row { flex-wrap: wrap; }
+  .tbl { display: block; overflow-x: auto; }
+  .ai-modal, .lib-modal, .modal { width: 96vw; padding: 18px 14px; }
+  .ai-results li { grid-template-columns: 26px 1fr 30px; }
+  .ai-results li .h-edit { grid-column: 2 / -1; }
+  .f-counts { grid-template-columns: 1fr 1fr 1fr; }
+  .slider { grid-template-columns: 104px 1fr 54px; }
+  .cheer { font-size: 46px; }
+}
+@media (max-width: 860px) and (orientation: landscape) { .scene { min-height: 250px; } .scene .doorway { --door-scale: .45 !important; } }
